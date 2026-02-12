@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="فری گیم - بهترین سایت رایگان برای بازی آنلاین دوز، شطرنج و منچ. بدون نیاز به دانلود و با سرعت بالا.">
+    <meta name="keywords" content="بازی آنلاین, دوز, شطرنج, منچ, بازی رایگان, فری گیم, Free Game">
+    <meta name="author" content="Free Game Developer">
+    <title>فری گیم | پلتفرم بازی‌های رایگان (دوز، منچ، شطرنج)</title>
+    
+    <!-- فونت فارسی وزیر برای زیبایی بیشتر -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #a29bfe;
+            --bg-color: #2d3436;
+            --text-color: #dfe6e9;
+            --board-bg: #fff;
+            --accent-color: #00cec9;
+            --danger-color: #ff7675;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazirmatn', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* هدر و ناوبری */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            padding: 1rem 2rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid transparent;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: white;
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* بخش اصلی */
+        main {
+            flex: 1;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .game-section {
+            display: none; /* پیش‌فرض مخفی */
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255,255,255,0.05);
+            padding: 1.5rem;
+            border-radius: 15px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .game-section.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .game-info {
+            margin-bottom: 1rem;
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--accent-color);
+        }
+
+        .controls {
+            margin-top: 1rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        button.btn-action {
+            background: var(--accent-color);
+            color: #2d3436;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button.btn-action:hover {
+            transform: scale(1.05);
+            background: #81ecec;
+        }
+
+        /* استایل دوز */
+        .doz-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 10px;
+            background: var(--board-bg);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .doz-cell {
+            background: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            cursor: pointer;
+            color: var(--text-color);
+            border-radius: 5px;
+        }
+
+        .doz-cell:hover {
+            background: #636e72;
+        }
+
+        .doz-cell.x { color: var(--danger-color); }
+        .doz-cell.o { color: var(--secondary-color); }
+
+        /* استایل شطرنج */
+        .chess-board {
+            display: grid;
+            grid-template-columns: repeat(8, 50px);
+            grid-template-rows: repeat(8, 50px);
+            border: 5px solid #4a3b32;
+            user-select: none;
+        }
+
+        .chess-cell {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .chess-cell.white-cell { background-color: #f0d9b5; color: black; }
+        .chess-cell.black-cell { background-color: #b58863; color: black; }
+        
+        .chess-cell.selected {
+            background-color: #7b61ff !important;
+        }
+
+        .chess-piece {
+            cursor: grab;
+            z-index: 2;
+        }
+
+        /* استایل منچ (صفحه نمایش) */
+        .mench-container {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            background: #2c2c2c;
+            border: 10px solid #4a3b32;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .mench-board-half {
+            width: 45%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .mench-row {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .triangle {
+            width: 0; 
+            height: 0; 
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            position: relative;
+        }
+
+        .triangle.up {
+            border-bottom: 100px solid #d63031;
+        }
+        .triangle.up:nth-child(even) { border-bottom-color: #2d3436; }
+
+        .triangle.down {
+            border-top: 100px solid #d63031;
+        }
+        .triangle.down:nth-child(even) { border-top-color: #2d3436; }
+
+        .mench-bar {
+            width: 10%;
+            height: 100%;
+            background: #4a3b32;
+            margin: 0 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .mench-piece {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin: 2px;
+            border: 2px solid rgba(0,0,0,0.3);
+            cursor: grab;
+        }
+        
+        .piece-white { background: #ecf0f1; }
+        .piece-black { background: #2d3436; border: 2px solid #fff; }
+
+        /* پیام‌ها و فوتر */
+        .status-message {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(108, 92, 231, 0.3);
+            border-radius: 5px;
+            min-height: 45px;
+            text-align: center;
+            width: 100%;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: auto;
+        }
+
+        /* ریسپانسیو برای موبایل */
+        @media (max-width: 600px) {
+            .doz-grid {
+                grid-template-columns: repeat(3, 80px);
+                grid-template-rows: repeat(3, 80px);
+            }
+            .chess-board {
+                grid-template-columns: repeat(8, 40px);
+                grid-template-rows: repeat(8, 40px);
+            }
+            .chess-cell { width: 40px; height: 40px; font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>فری گیم | Free Game</h1>
+        <nav>
+            <button class="nav-btn active" onclick="showGame('home')">خانه</button>
+            <button class="nav-btn" onclick="showGame('doz')">بازی دوز</button>
+            <button class="nav-btn" onclick="showGame('chess')">شطرنج</button>
+            <button class="nav-btn" onclick="showGame('mench')">منچ (آزاد)</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- صفحه خانه -->
+        <section id="home" class="game-section active">
+            <h2>به فری گیم خوش آمدید</h2>
+            <p style="margin: 20px 0; line-height: 1.6;">
+                اینجا می‌توانید بدون نیاز به دانلود و نصب، بازی‌های کلاسیک را انجام دهید.
+                تمامی بازی‌ها به صورت رایگان و در محیطی امن ارائه می‌شوند.
+            </p>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;">
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px;">
+                    <h3>دوز</h3>
+                    <p>استراتژیک و سریع</p>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px;">
+                    <h3>شطرنج</h3>
+                    <p>بازی ذهن‌ها</p>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px;">
+                    <h3>منچ</h3>
+                    <p>شبیه‌سازی رومیزی</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- بازی دوز -->
+        <section id="doz" class="game-section">
+            <h2>بازی دوز</h2>
+            <div class="game-info">نوبت بازیکن: <span id="doz-turn">X</span></div>
+            <div class="doz-grid" id="doz-grid">
+                <!-- خانه‌ها با جاوا اسکریپت ساخته می‌شوند -->
+            </div>
+            <div class="status-message" id="doz-status"></div>
+            <div class="controls">
+                <button class="btn-action" onclick="initDoz()">شروع مجدد</button>
+            </div>
+        </section>
+
+        <!-- بازی شطرنج -->
+        <section id="chess" class="game-section">
+            <h2>بازی شطرنج</h2>
+            <div class="game-info">نوبت: <span id="chess-turn">سفید</span></div>
+            <div class="chess-board" id="chess-board">
+                <!-- خانه‌ها با جاوا اسکریپت ساخته می‌شوند -->
+            </div>
+            <div class="status-message" id="chess-status">برای حرکت روی مهره کلیک کنید</div>
+            <div class="controls">
+                <button class="btn-action" onclick="initChess()">شروع مجدد</button>
+            </div>
+        </section>
+
+        <!-- بازی منچ -->
+        <section id="mench" class="game-section">
+            <h2>بازی منچ (حالت نمایشی/آزاد)</h2>
+            <p style="font-size: 0.9rem; margin-bottom: 10px;">منطق کامل منچ بسیار پیچیده است. این نسخه برای بازی دو نفره روی یک دستگاه با قابلیت کشیدن و رها کردن (Drag & Drop) طراحی شده است.</p>
+            
+            <div class="mench-container" id="mench-board">
+                <div class="mench-board-half">
+                    <!-- ردیف بالا -->
+                    <div class="mench-row">
+                        <div class="triangle up" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle up" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle up" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle up" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle up" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle up" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                    </div>
+                    <!-- ردیف پایین -->
+                    <div class="mench-row">
+                        <div class="triangle down" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle down" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle down" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle down" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle down" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle down" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                    </div>
+                </div>
+                <div class="mench-bar" ondrop="drop(event)" ondragover="allowDrop(event)">
+                    <!-- مهره‌های اضافی یا زندان -->
+                    <div class="mench-piece piece-white" draggable="true" ondragstart="drag(event)" id="w1"></div>
+                    <div class="mench-piece piece-black" draggable="true" ondragstart="drag(event)" id="b1"></div>
+                </div>
+                <div class="mench-board-half">
+                    <!-- ردیف بالا -->
+                    <div class="mench-row">
+                        <div class="triangle up" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle up" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle up" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle up" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle up" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle up" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                    </div>
+                    <!-- ردیف پایین -->
+                    <div class="mench-row">
+                        <div class="triangle down" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle down" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle down" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle down" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle down" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="triangle down" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="status-message">مهره‌ها را با موس یا انگشت جابجا کنید</div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2023 فری گیم - طراحی شده برای علاقه‌مندان به بازی</p>
+    </footer>
+
+    <script>
+        // --- مدیریت تب‌ها ---
+        function showGame(gameId) {
+            // مخفی کردن همه سکشن‌ها
+            document.querySelectorAll('.game-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // نمایش سکشن انتخاب شده
+            document.getElementById(gameId).classList.add('active');
+            
+            // فعال کردن دکمه مربوطه
+            const btnIndex = ['home', 'doz', 'chess', 'mench'].indexOf(gameId);
+            if(btnIndex !== -1) {
+                document.querySelectorAll('.nav-btn')[btnIndex].classList.add('active');
+            }
+
+            // راه‌اندازی اولیه بازی‌ها در صورت نیاز
+            if(gameId === 'doz' && document.getElementById('doz-grid').innerHTML.trim() === '') initDoz();
+            if(gameId === 'chess' && document.getElementById('chess-board').innerHTML.trim() === '') initChess();
+        }
+
+        // --- منطق بازی دوز ---
+        let dozBoard = ['', '', '', '', '', '', '', '', ''];
+        let dozPlayer = 'X';
+        let dozActive = true;
+
+        function initDoz() {
+            const grid = document.getElementById('doz-grid');
+            grid.innerHTML = '';
+            dozBoard = ['', '', '', '', '', '', '', '', ''];
+            dozPlayer = 'X';
+            dozActive = true;
+            document.getElementById('doz-status').textContent = '';
+            document.getElementById('doz-turn').textContent = 'X';
+
+            dozBoard.forEach((cell, index) => {
+                const div = document.createElement('div');
+                div.classList.add('doz-cell');
+                div.dataset.index = index;
+                div.addEventListener('click', handleDozClick);
+                grid.appendChild(div);
+            });
+        }
+
+        function handleDozClick(e) {
+            const index = e.target.dataset.index;
+            if (dozBoard[index] !== '' || !dozActive) return;
+
+            dozBoard[index] = dozPlayer;
+            e.target.classList.add(dozPlayer.toLowerCase());
+            e.target.textContent = dozPlayer;
+
+            if (checkDozWin()) {
+                document.getElementById('doz-status').textContent = `بازیکن ${dozPlayer} برنده شد! 🎉`;
+                dozActive = false;
+                return;
+            }
+
+            if (!dozBoard.includes('')) {
+                document.getElementById('doz-status').textContent = 'بازی مساوی شد!';
+                dozActive = false;
+                return;
+            }
+
+            dozPlayer = dozPlayer === 'X' ? 'O' : 'X';
+            document.getElementById('doz-turn').textContent = dozPlayer;
+        }
+
+        function checkDozWin() {
+            const wins = [
+                [0,1,2], [3,4,5], [6,7,8], // Rows
+                [0,3,6], [1,4,7], [2,5,8], // Cols
+                [0,4,8], [2,4,6]           // Diagonals
+            ];
+            return wins.some(combo => {
+                return combo.every(i => dozBoard[i] === dozPlayer);
+            });
+        }
+
+        // --- منطق بازی شطرنج (ساده شده) ---
+        const chessPieces = {
+            'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚', 'p': '♟', // Black
+            'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔', 'P': '♙'  // White
+        };
+        // چیدمان اولیه
+        const initialBoard = [
+            ['r','n','b','q','k','b','n','r'],
+            ['p','p','p','p','p','p','p','p'],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['P','P','P','P','P','P','P','P'],
+            ['R','N','B','Q','K','B','N','R']
+        ];
+        
+        let currentBoardState = [];
+        let chessTurn = 'white';
+        let selectedPiece = null;
+
+        function initChess() {
+            const boardEl = document.getElementById('chess-board');
+            boardEl.innerHTML = '';
+            currentBoardState = JSON.parse(JSON.stringify(initialBoard));
+            chessTurn = 'white';
+            selectedPiece = null;
+            updateChessStatus();
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('chess-cell');
+                    cell.classList.add((r + c) % 2 === 0 ? 'white-cell' : 'black-cell');
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+                    
+                    const pieceCode = currentBoardState[r][c];
+                    if (pieceCode) {
+                        const pieceSpan = document.createElement('span');
+                        pieceSpan.classList.add('chess-piece');
+                        pieceSpan.textContent = chessPieces[pieceCode];
+                        // رنگ مهره‌ها (سیاه و سفید در یونیکد وجود دارد، اما اینجا برای اطمینان از رنگ)
+                        // اما کاراکترهای یونیکد خودشان رنگ دارند، ما فقط استایل کلی میدهیم.
+                        cell.appendChild(pieceSpan);
+                    }
+                    
+                    cell.addEventListener('click', handleChessClick);
+                    boardEl.appendChild(cell);
+                }
+            }
+        }
+
+        function handleChessClick(e) {
+            // پیدا کردن سلول کلیک شده (ممکن است روی span مهره کلیک شده باشد)
+            const cell = e.target.closest('.chess-cell');
+            if (!cell) return;
+            
+            const r = parseInt(cell.dataset.row);
+            const c = parseInt(cell.dataset.col);
+            const piece = currentBoardState[r][c];
+
+            // اگر مهره‌ای انتخاب نشده، تلاش برای انتخاب
+            if (!selectedPiece) {
+                if (piece !== '') {
+                    // بررسی اینکه نوبت چه کسیست
+                    const isWhite = piece === piece.toUpperCase();
+                    if ((chessTurn === 'white' && isWhite) || (chessTurn === 'black' && !isWhite)) {
+                        selectedPiece = { r, c, piece };
+                        cell.classList.add('selected');
+                    }
+                }
+                return;
+            }
+
+            // اگر همان خانه را کلیک کردیم، لغو انتخاب
+            if (selectedPiece.r === r && selectedPiece.c === c) {
+                selectedPiece = null;
+                document.querySelectorAll('.chess-cell').forEach(el => el.classList.remove('selected'));
+                return;
+            }
+
+            // اگر مهره‌ای از خودمان را کلیک کردیم، تغییر انتخاب
+            if (piece !== '') {
+                const isWhite = piece === piece.toUpperCase();
+                const isSelectedWhite = selectedPiece.piece === selectedPiece.piece.toUpperCase();
+                if (isWhite === isSelectedWhite) {
+                    document.querySelectorAll('.chess-cell').forEach(el => el.classList.remove('selected'));
+                    selectedPiece = { r, c, piece };
+                    cell.classList.add('selected');
+                    return;
+                }
+            }
+
+            // انجام حرکت (منطق ساده: بدون بررسی حرکت قانونی برای مهره‌های خاص، فقط جابجایی)
+            movePiece(selectedPiece.r, selectedPiece.c, r, c);
+        }
+
+        function movePiece(fromR, fromC, toR, toC) {
+            // آپدیت برد
+            currentBoardState[toR][toC] = currentBoardState[fromR][fromC];
+            currentBoardState[fromR][fromC] = '';
+            
+            // تغییر نوبت
+            chessTurn = chessTurn === 'white' ? 'black' : 'white';
+            
+            // رسم مجدد
+            initChess();
+            updateChessStatus();
+        }
+
+        function updateChessStatus() {
+            const turnText = chessTurn === 'white' ? 'سفید' : 'سیاه';
+            document.getElementById('chess-turn').textContent = turnText;
+        }
+
+        // --- منطق Drag & Drop برای منچ ---
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            var data = ev.dataTransfer.getData("text");
+            // اضافه کردن به عنصر جدید
+            // برای زیبایی، اگر هدف مثلث یا بار بود، مهره را append میکنیم
+            // اما چون مثلث‌ها با border ساخته شده اند، باید دقیق handle شود
+            let target = ev.target;
+            
+            // اگر روی مهره دیگری رها کردیم، در والد آن بریزیم
+            if(target.classList.contains('mench-piece')) {
+                target = target.parentElement;
+            }
+
+            // جلوگیری از انداختن در جای نامناسب (اختیاری)
+            if (target.classList.contains('triangle') || target.classList.contains('mench-bar')) {
+                target.appendChild(document.getElementById(data));
+            }
+        }
+
+        // شروع اولیه دوز (چون در تب خانه هستش اما دوز را آماده نگه میداریم یا هر وقت وارد شد)
+        // فعلا خالی رها میکنیم تا کاربر روی تب کلیک کند.
+    </script>
+</body>
+</html>
